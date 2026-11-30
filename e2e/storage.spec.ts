@@ -455,7 +455,7 @@ test("a user song is stored, listed ahead of the bank, and resolved by its id li
       nope: await c.load("u-nope"),
     };
   });
-  expect(out.ids).toEqual(["user:u-tune", "bank:rewrite-the-stars", "bank:divenire"]);
+  expect(out.ids).toEqual(["user:u-tune", "bank:rewrite-the-stars", "bank:divenire", "bank:wedding-song"]);
   expect(out.first).toMatchObject({
     id: "u-tune",
     title: "My Tune",

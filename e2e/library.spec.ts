@@ -12,7 +12,7 @@ test("every song in the index gets a card, without downloading a single song", a
     if (m && m[1] !== "index.json") songFiles.push(m[1]);
   });
   await open(page, "#/");
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
   await expect(cards(page).filter({ hasText: "Rewrite the Stars" })).toContainText("The Greatest Showman");
   await expect(cards(page).filter({ hasText: "Rewrite the Stars" })).toContainText("3:29 · 125 BPM");
   await expect(cards(page).filter({ hasText: "Rewrite the Stars" })).toContainText("Film & TV");
@@ -33,7 +33,7 @@ test("search narrows as you type, lives in the address, and survives a reload", 
   await expect(cards(page)).toHaveCount(1);
 
   await page.getByRole("searchbox", { name: "Search songs" }).fill("");
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
   expect(hashOf(page)).toBe("#/");
 });
 
@@ -41,28 +41,28 @@ test("a search with no matches says so and offers to clear it", async ({ page })
   await open(page, "#/?q=zzzz");
   await expect(page.getByText("No songs match.")).toBeVisible();
   await page.getByRole("button", { name: "Clear search and filters" }).click();
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
 });
 
 test("genre chips offer only the genres that have songs, and filter", async ({ page }) => {
   await open(page, "#/");
   const chips = page.getByRole("group", { name: "Genre" }).getByRole("button");
-  await expect(chips).toHaveText(["All", "Film & TV", "Neoclassical"]);
+  await expect(chips).toHaveText(["All", "Film & TV", "Neoclassical", "Folk"]);
   await chips.filter({ hasText: "Neoclassical" }).click();
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page)).toContainText("Divenire");
   expect(hashOf(page)).toBe("#/?genre=neoclassical");
   await page.goBack(); // a filter is a step you can undo
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
 });
 
 test("difficulty and sort work, and sort is kept in the address", async ({ page }) => {
   await open(page, "#/");
-  await expect(cards(page).first()).toContainText("Divenire"); // newest first: listed later, same day
+  await expect(cards(page).first()).toContainText("Wedding Song"); // newest first
   await page.getByRole("combobox", { name: "Sort by" }).selectOption("title");
   await expect(cards(page).first()).toContainText("Divenire");
   await page.getByRole("combobox", { name: "Sort by" }).selectOption("length");
-  await expect(cards(page).first()).toContainText("Rewrite the Stars");
+  await expect(cards(page).first()).toContainText("Wedding Song");
   expect(hashOf(page)).toBe("#/?sort=length");
   await page.getByRole("combobox", { name: "Difficulty" }).selectOption("4");
   await expect(cards(page)).toHaveCount(1);
@@ -72,7 +72,7 @@ test("difficulty and sort work, and sort is kept in the address", async ({ page 
 test("nothing scrolls sideways on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await open(page, "#/");
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -87,7 +87,7 @@ test("a song list that fails to load says so, and Try again recovers", async ({ 
   await open(page, "#/");
   await expect(page.getByText("The song list couldn’t be loaded.")).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
 });
 
 test("cards arrive without shifting the page: placeholders hold their place", async ({ page }) => {
@@ -102,7 +102,7 @@ test("cards arrive without shifting the page: placeholders hold their place", as
   await expect(grid).toHaveAttribute("aria-busy", "true");
   const before = await grid.locator(".song-card").first().boundingBox();
   release();
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
   const after = await cards(page).first().boundingBox();
   expect(Math.abs(after!.y - before!.y)).toBeLessThan(1);
   expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
